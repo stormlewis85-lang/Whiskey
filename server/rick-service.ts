@@ -5,6 +5,7 @@
 
 import { readFileSync } from 'fs';
 import { join } from 'path';
+import type { ToolUnion } from '@anthropic-ai/sdk/resources/messages/messages';
 import { storage } from './storage';
 import { getRickConfig } from './rick-config';
 import logger from './lib/logger';
@@ -128,15 +129,17 @@ function buildPrompt(
 
     communitySection = `
 ## Community Notes
-No community reviews available for this whiskey yet.
+No community reviews available for this whiskey yet in this app.
 
-Use the whiskey's characteristics to set educated expectations:
+If you recognize this specific bottle, draw on what you actually know about it — its reviewed profile, typical notes, and reputation. Use web search to confirm or fill gaps if you're unsure.
+
+Only if the bottle is genuinely unfamiliar to you, fall back to educated expectations from the specs:
 ${typeHint}
 ${ageHint}
 ${abvHint}
 ${distilleryHint}
 
-Be honest that you haven't heard much chatter about this one, but share what you'd expect based on the specs.
+In that fallback case only, be honest that you haven't heard much chatter about this one.
 `;
   }
 
@@ -187,6 +190,26 @@ Generate a tasting script for this whiskey in Rick House's voice. Return ONLY va
 }
 
 Remember: No markdown, no code blocks, just the raw JSON object.`;
+}
+
+// Server-side web search tool — lets Rick look up real reviews for bottles
+// he's unsure about. max_uses bounds per-request search cost.
+// SDK 0.71 types predate the web_search_20260209 variant; the API accepts it,
+// hence the cast. Remove the cast on next SDK upgrade.
+const WEB_SEARCH_TOOL = {
+  type: 'web_search_20260209',
+  name: 'web_search',
+  max_uses: 3,
+} as unknown as ToolUnion;
+
+// With web search enabled, the response contains tool-use and search-result
+// blocks alongside text, and cited text can be split across multiple text
+// blocks — concatenate every text block instead of reading content[0].
+function extractResponseText(content: Array<{ type: string; text?: string }>): string {
+  return content
+    .filter(block => block.type === 'text' && typeof block.text === 'string')
+    .map(block => block.text)
+    .join('');
 }
 
 // Parse Claude's response to extract the JSON script
@@ -280,12 +303,13 @@ export async function generateRickScript(input: GenerateScriptInput): Promise<Ge
   const message = await anthropic.messages.create({
     model: "claude-sonnet-5",
     thinking: { type: "disabled" },
-    max_tokens: 2048,
+    max_tokens: 4096,
+    tools: [WEB_SEARCH_TOOL],
     messages: [{ role: "user", content: prompt }]
   });
 
   // Extract text from response
-  const responseText = message.content[0].type === 'text' ? message.content[0].text : '';
+  const responseText = extractResponseText(message.content);
 
   // Parse the script
   const script = parseScriptResponse(responseText);
@@ -355,7 +379,7 @@ Generate a REVIEW GUIDE script for this whiskey. You're helping someone score an
 ${whiskeyDetails}
 ${quipsSection}
 
-Mix generic evaluation guidance with whiskey-specific expectations. Help them think about scoring without being prescriptive about what score to give.
+Mix generic evaluation guidance with whiskey-specific expectations. If you recognize this specific bottle, ground your guidance in its actual known profile — use web search to confirm current consensus if you're unsure. Never claim ignorance of a well-known bottle. Help them think about scoring without being prescriptive about what score to give.
 
 Return ONLY valid JSON matching this structure:
 
@@ -559,12 +583,13 @@ export async function generateRickReviewGuide(input: GenerateReviewGuideInput): 
   const message = await anthropic.messages.create({
     model: "claude-sonnet-5",
     thinking: { type: "disabled" },
-    max_tokens: 2048,
+    max_tokens: 4096,
+    tools: [WEB_SEARCH_TOOL],
     messages: [{ role: "user", content: prompt }]
   });
 
   // Extract text from response
-  const responseText = message.content[0].type === 'text' ? message.content[0].text : '';
+  const responseText = extractResponseText(message.content);
 
   // Parse the script
   const script = parseReviewGuideResponse(responseText);
