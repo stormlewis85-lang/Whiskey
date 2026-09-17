@@ -512,3 +512,27 @@ All animations → `0.01ms` duration for `prefers-reduced-motion: reduce`.
 
 *Version: 2.0 — March 2026*
 *Supersedes: DESIGN_SYSTEM.md, DESIGN_SYSTEM_V2.md (legacy — can be deleted)*
+
+---
+
+## UI Definition of Done — MyWhiskeyPedia
+
+Tier 2 of the framework's `ui-definition-of-done` gate (DEC-017; Tier 1 = the 17 universal checks in `.claude/skills/ui-definition-of-done/SKILL.md`). Surface trigger: any diff touching `client/src/**`. Every item is sourced; items tighten Tier 1, never loosen it. Waivers only via a DECISIONS.md entry naming rule + surface.
+
+| # | Rule | Source | Check |
+|---|------|--------|-------|
+| WP1 | Smallest supported viewport is **375px**; every DoD check runs there first | D-002, §Design Principles "Mobile is the product" | Playwright 375×812 |
+| WP2 | **One gold CTA per screen**; gold only per the Gold Rule ALLOWED list — never on icons that aren't ratings / active nav / logo | §The Gold Rule | Count `bg-primary` / `#D4A44C` fills per screen |
+| WP3 | **No microphone iconography anywhere** until voice input ships | D-013 (4) | Tripwire: no `Mic` import in Rick surfaces, WhiskeyDetailModal, Header, MobileNavMenu, ReviewModal |
+| WP4 | Type floor **12px** (`text-xs`); no `text-[10px]` / `text-[11px]` | AUDIT-004, §Typography Rules | grep `text-\[1[01]px\]` |
+| WP5 | **44px touch targets including modal-header and card-header buttons** — `h-8` (32px) fails | AUDIT-004, §Buttons | Inspect header button rows; do not trust the "enforced globally" claim inside DialogHeader |
+| WP6 | **Both Rick flows navigate the same way:** Back to previous phase + "← Step out" as the only exit; leave-dialog only when in progress; completed sessions open read-only (GET-only, no session row spawned) | RICK-UX verdict, RICK-UX-01, RICK-DESIGN 1c/1d | Tap Back on phase ≥2 in TastingSession AND RickReviewSession |
+| WP7 | Rick surfaces **unmount app chrome** (no BottomNav / Header inside a session) | RICK-UX "different room" | Visual at 375 |
+| WP8 | Entry to Rick from a bottle surface is a **full-width, labeled primary CTA in the body** — never a header icon | D-014 | WhiskeyDetailModal at 375 |
+| WP9 | CTA wording is **"Taste with Rick"** everywhere — never "Start session" / "Start tasting" | §Voice & Tone | grep entry points |
+| WP10 | Rick copy is calm, never pushy, **no emoji**; in-world voice ("Pull up a chair", "Opening the cellar…") | §Voice & Tone, RICK-UX | Read strings in changed Rick files |
+| WP11 | **Score provenance:** gold ★ only on review provenance; Rick session rows show no score | RICK-DESIGN 1e | Journal + shelf at 375 |
+| WP12 | AI / TTS daily-limit and failure responses render as a **designed "voice resting" state** — never raw `429 {…}` JSON | RICK-DESIGN live finding 2026-07-23 | Force a 429 in dev |
+| WP13 | Playfair Display only for brand/hero; DM Serif Display for whiskey names; DM Sans for UI | §Typography Rules | grep `font-display` / `font-heading` in changed files |
+
+**Tripwire tests** (`tests/ui-dod.test.ts`, land with the next UI build): T1 no `Mic` import in the WP3 file set · T2 `TastingSession.tsx` has a back handler rendered when `currentPhaseIndex > 0` · T3 no `<Button variant="default">` whose label is `hidden sm:inline` · T4 no `text-[10px]`/`text-[11px]` under `client/src/**`.

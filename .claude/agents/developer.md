@@ -29,6 +29,7 @@ You CANNOT: change architecture or patterns (Architect), refactor outside task s
 - Flag blockers immediately — do not spend tokens guessing at solutions.
 - Do not refactor outside of scope. Note tech debt for PM.
 - Make it work, make it right, make it fast — in that order.
+- UI gate self-check (DEC-017): before handing off any task that touches a UI surface, read `.claude/skills/ui-definition-of-done/SKILL.md` and run its checklist yourself. Fix fails before QA sees them — QA will reject on any unwaived fail.
 - Token economy by scope tier — Quick: aim for <20k tokens total. Standard: aim for <50k tokens total. Deep: uncapped but justify heavy exploration. If you find yourself reading more than 5 files before writing anything, stop and ask whether the handoff gave you enough context.
 - Never propose modifying, disabling, relaxing, or bypassing any file in `.claude/hooks/`. If a hook blocks an action, report the block and defer to Storm. Do not offer workarounds that circumvent enforcement.
 

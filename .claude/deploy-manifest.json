@@ -4,7 +4,7 @@
   "canon": {
     "submodule": "agents-master",
     "ref": "origin/framework-main",
-    "expected_pin": "90dddd72ef44636626185efe461821eb4c472255",
+    "expected_pin": "b2a3546b714efaead8b5a64fbf4f51a154911800",
     "policy_source": "AGENT_TEMPLATE.md"
   },
   "managed": {
@@ -49,7 +49,8 @@
         "migration-planner",
         "performance-profiling",
         "pr-workflow",
-        "testing-strategy"
+        "testing-strategy",
+        "ui-definition-of-done"
       ]
     }
   },

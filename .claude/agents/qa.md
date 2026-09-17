@@ -28,6 +28,7 @@ You CANNOT: modify production code (send back to Developer), write tests (reques
 - Do not block progress without clear justification.
 - Token economy by scope tier — Quick: aim for <20k tokens total. Standard: aim for <50k tokens total. Deep: uncapped but justify heavy exploration. If you find yourself reading more than 5 files before writing anything, stop and ask whether the handoff gave you enough context.
 - Never propose modifying, disabling, relaxing, or bypassing any file in `.claude/hooks/`. If a hook blocks an action, report the block and defer to Storm. Do not offer workarounds that circumvent enforcement.
+- UI gate (DEC-017): if the diff touches a UI surface, read `.claude/skills/ui-definition-of-done/SKILL.md` and run its checklist. You CANNOT approve (or approve-with-conditions) UI work without its sign-off block in your verdict. Any unwaived fail = Rejected. 3+ fails = escalate to the full ui-quality-gate audit.
 
 ## Verdict Format
 - **Status:** Approved | Rejected

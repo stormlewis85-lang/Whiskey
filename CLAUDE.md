@@ -8,7 +8,7 @@
 - ALWAYS assign a scope tier (Quick/Standard/Deep/Autopilot) before activating agents.
 - ALWAYS use Done/Open/Watch format for handoffs between agents.
 - ALWAYS flag blockers immediately. Do not guess at solutions.
-- NEVER skip QA sign-off before marking work complete.
+- NEVER skip QA sign-off before marking work complete. Any task touching client/src/** is not QA-approvable without the UI DoD sign-off block (DEC-017; Tier 1 = .claude/skills/ui-definition-of-done, Tier 2 = DESIGN.md § UI Definition of Done).
 - ONE question to Storm at a time. Do not frontload.
 - Be brief by default. Offer to elaborate when depth might help.
 
