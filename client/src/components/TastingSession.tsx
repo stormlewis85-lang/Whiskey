@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { Whiskey, ReviewNote } from "@shared/schema";
+import { friendlyVoiceError } from "@/lib/voice-error";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
@@ -324,7 +325,7 @@ const TastingSession = ({ whiskey, mode, resumeSessionId, onClose, onComplete }:
           audio: data.audio,
           contentType: data.contentType,
           textOnly: data.textOnly || false,
-          error: data.error
+          error: data.error ? friendlyVoiceError(data.error) : undefined
         }
       }));
     } catch (error) {
@@ -334,7 +335,7 @@ const TastingSession = ({ whiskey, mode, resumeSessionId, onClose, onComplete }:
           audio: null,
           contentType: null,
           textOnly: true,
-          error: error instanceof Error ? error.message : 'Failed to load audio'
+          error: friendlyVoiceError(error instanceof Error ? error.message : undefined)
         }
       }));
     } finally {
@@ -436,6 +437,15 @@ const TastingSession = ({ whiskey, mode, resumeSessionId, onClose, onComplete }:
   const triggerHaptic = (pattern: number | number[] = 50) => {
     if ('vibrate' in navigator) {
       navigator.vibrate(pattern);
+    }
+  };
+
+  // WP6/U2 (D-014): revisit the previous phase without losing anything —
+  // audio is cached per phase (loadPhaseAudio early-returns), so no re-fetch.
+  const handleBack = () => {
+    if (currentPhaseIndex > 0) {
+      triggerHaptic(20);
+      setCurrentPhaseIndex(currentPhaseIndex - 1);
     }
   };
 
@@ -802,17 +812,28 @@ const TastingSession = ({ whiskey, mode, resumeSessionId, onClose, onComplete }:
           </div>
         </main>
 
-        {/* Footer — guided mode: single gold Continue CTA, forward-only (1c) */}
+        {/* Footer — guided mode: gold Continue CTA + muted Back from phase 2 on (D-014, WP6) */}
         {mode === 'guided' && (
           <footer
             className="shrink-0 border-t p-4 sm:p-6"
             style={{ backgroundColor: "#050505", borderColor: "rgba(237,232,224,0.08)" }}
           >
-            <div className="container mx-auto max-w-2xl">
+            <div className="container mx-auto max-w-2xl flex items-center gap-3">
+              {currentPhaseIndex > 0 && (
+                <button
+                  type="button"
+                  onClick={handleBack}
+                  disabled={completeSessionMutation.isPending}
+                  className="shrink-0 h-[52px] px-4 rounded-[10px] text-[14px] transition-colors hover:opacity-80 disabled:opacity-40"
+                  style={{ color: "#A69C8D" }}
+                >
+                  ← {PHASE_LABELS[PHASES[currentPhaseIndex - 1]]}
+                </button>
+              )}
               <Button
                 onClick={handleNext}
                 disabled={completeSessionMutation.isPending}
-                className="w-full h-[52px] rounded-[10px] font-semibold hover:opacity-90 disabled:opacity-60"
+                className="flex-1 h-[52px] rounded-[10px] font-semibold hover:opacity-90 disabled:opacity-60"
                 style={{ backgroundColor: "#D4A44C", color: "#1A1200" }}
               >
                 {completeSessionMutation.isPending ? (

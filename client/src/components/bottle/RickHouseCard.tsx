@@ -1,4 +1,4 @@
-import { Mic, ArrowRight } from "lucide-react";
+import { Armchair, ArrowRight } from "lucide-react";
 
 interface RickHouseCardProps {
   onStartSession?: () => void;
@@ -21,7 +21,7 @@ export function RickHouseCard({ onStartSession }: RickHouseCardProps) {
           className="flex items-center justify-center bg-primary"
           style={{ width: "36px", height: "36px", borderRadius: "10px" }}
         >
-          <Mic className="w-5 h-5 text-primary-foreground" />
+          <Armchair className="w-5 h-5 text-primary-foreground" />
         </div>
         <div>
           <div

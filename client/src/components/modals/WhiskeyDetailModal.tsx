@@ -11,14 +11,14 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { GlencairnIcon } from "@/components/GlencairnIcon";
 import {
   Pencil as PencilIcon, Star, Upload, Edit, Trash2,
   BookOpen, PenIcon, XIcon, AlertTriangle, Loader2,
   DollarSign, BarChart2, Eye, Calendar, MapPin, Droplets, Clock,
   Heart, Package, PackageOpen, Gift, CheckCircle2, Plus, Minus, ArrowRight,
-  Image, Mic
+  Image
 } from "lucide-react";
+import { GlencairnIcon } from "@/components/GlencairnIcon";
 import { useLocation } from 'wouter';
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
@@ -361,21 +361,21 @@ const WhiskeyDetailModal = ({ isOpen, onClose, whiskey, onReview, onEdit, onTast
               <Button
                 variant="outline"
                 size="sm"
-                className="text-destructive hover:text-destructive hover:bg-destructive/10 border-destructive/30 h-8 px-2 sm:px-3"
+                className="text-destructive hover:text-destructive hover:bg-destructive/10 border-destructive/30 h-11 sm:h-8 px-3"
                 onClick={confirmDeleteWhiskey}
                 title="Delete whiskey"
               >
                 <Trash2 className="h-4 w-4 sm:mr-1.5" />
                 <span className="hidden sm:inline">Delete</span>
               </Button>
-              <Button variant="outline" size="sm" onClick={() => onEdit(whiskey)} className="h-8 px-2 sm:px-3" title="Edit whiskey">
+              <Button variant="outline" size="sm" onClick={() => onEdit(whiskey)} className="h-11 sm:h-8 px-3" title="Edit whiskey">
                 <PencilIcon className="h-4 w-4 sm:mr-1.5" />
                 <span className="hidden sm:inline">Edit</span>
               </Button>
               <Button
                 variant="outline"
                 size="sm"
-                className="h-8 px-2 sm:px-3"
+                className="h-11 sm:h-8 px-3"
                 onClick={() => {
                   setReviewForShare(sortedNotes[0]); // Use latest review if available
                   setIsShareImageModalOpen(true);
@@ -385,18 +385,7 @@ const WhiskeyDetailModal = ({ isOpen, onClose, whiskey, onReview, onEdit, onTast
                 <Image className="h-4 w-4 sm:mr-1.5" />
                 <span className="hidden sm:inline">Share</span>
               </Button>
-              {onTasteWithRick && !isWishlist && (
-                <Button
-                  variant="default"
-                  size="sm"
-                  className="bg-amber-600 hover:bg-amber-700 text-white h-8 px-2 sm:px-3"
-                  onClick={() => onTasteWithRick(whiskey)}
-                  title="Taste with Rick"
-                >
-                  <Mic className="h-4 w-4 sm:mr-1.5" />
-                  <span className="hidden sm:inline">Taste with Rick</span>
-                </Button>
-              )}
+              {/* Rick entry moved to a full-width labeled CTA in the body (D-014, WP8) */}
             </div>
           </DialogHeader>
 
@@ -584,7 +573,7 @@ const WhiskeyDetailModal = ({ isOpen, onClose, whiskey, onReview, onEdit, onTast
                         onValueChange={handleStatusChange}
                         disabled={updateWhiskeyMutation.isPending}
                       >
-                        <SelectTrigger className="w-[140px] h-8">
+                        <SelectTrigger className="w-[140px] h-11 sm:h-8">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -623,7 +612,7 @@ const WhiskeyDetailModal = ({ isOpen, onClose, whiskey, onReview, onEdit, onTast
                         <Button
                           variant="outline"
                           size="icon"
-                          className="h-8 w-8"
+                          className="h-11 w-11 sm:h-8 sm:w-8"
                           onClick={() => handleQuantityChange(-1)}
                           disabled={quantity <= 0 || updateWhiskeyMutation.isPending}
                         >
@@ -633,7 +622,7 @@ const WhiskeyDetailModal = ({ isOpen, onClose, whiskey, onReview, onEdit, onTast
                         <Button
                           variant="outline"
                           size="icon"
-                          className="h-8 w-8"
+                          className="h-11 w-11 sm:h-8 sm:w-8"
                           onClick={() => handleQuantityChange(1)}
                           disabled={updateWhiskeyMutation.isPending}
                         >
@@ -691,9 +680,22 @@ const WhiskeyDetailModal = ({ isOpen, onClose, whiskey, onReview, onEdit, onTast
 
             {/* Right column - Reviews */}
             <div>
+              {/* D-014 (WP8): the one gold CTA on this screen — full-width, always labeled */}
+              {onTasteWithRick && !isWishlist && (
+                <Button
+                  onClick={() => onTasteWithRick(whiskey)}
+                  className="w-full h-12 mb-4 rounded-[10px] font-semibold"
+                >
+                  <GlencairnIcon className="h-5 w-5 mr-2 text-primary-foreground" />
+                  Taste with Rick
+                </Button>
+              )}
+
               <div className="flex items-center justify-between mb-4">
                 <h3 className="font-medium text-lg text-foreground">Tasting Notes</h3>
+                {/* Outline, not gold — the Rick CTA holds this screen's one gold slot (WP2) */}
                 <Button
+                  variant="outline"
                   size="sm"
                   onClick={() => onReview(whiskey)}
                 >
@@ -719,7 +721,7 @@ const WhiskeyDetailModal = ({ isOpen, onClose, whiskey, onReview, onEdit, onTast
                           <Button
                             variant="ghost"
                             size="icon"
-                            className="h-8 w-8 text-muted-foreground hover:text-foreground"
+                            className="h-11 w-11 sm:h-8 sm:w-8 text-muted-foreground hover:text-foreground"
                             onClick={() => navigate(`/whiskey/${whiskey.id}/review/${note.id}`)}
                           >
                             <Eye className="h-4 w-4" />
@@ -727,7 +729,7 @@ const WhiskeyDetailModal = ({ isOpen, onClose, whiskey, onReview, onEdit, onTast
                           <Button
                             variant="ghost"
                             size="icon"
-                            className="h-8 w-8 text-muted-foreground hover:text-foreground"
+                            className="h-11 w-11 sm:h-8 sm:w-8 text-muted-foreground hover:text-foreground"
                             onClick={() => handleEditReview(note)}
                           >
                             <Edit className="h-4 w-4" />
@@ -735,7 +737,7 @@ const WhiskeyDetailModal = ({ isOpen, onClose, whiskey, onReview, onEdit, onTast
                           <Button
                             variant="ghost"
                             size="icon"
-                            className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
+                            className="h-11 w-11 sm:h-8 sm:w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
                             onClick={() => handleDeleteReviewWithConfirm(note.id)}
                           >
                             <Trash2 className="h-4 w-4" />
@@ -793,7 +795,9 @@ const WhiskeyDetailModal = ({ isOpen, onClose, whiskey, onReview, onEdit, onTast
                   <BookOpen className="h-12 w-12 text-muted-foreground/40 mx-auto mb-3" />
                   <h4 className="text-foreground font-medium mb-1">No reviews yet</h4>
                   <p className="text-muted-foreground text-sm mb-4">Start by adding your first tasting note</p>
+                  {/* Outline, not gold — the Rick CTA holds this screen's one gold slot (WP2) */}
                   <Button
+                    variant="outline"
                     size="sm"
                     onClick={() => onReview(whiskey)}
                   >

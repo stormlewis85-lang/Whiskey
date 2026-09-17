@@ -12,7 +12,7 @@ import { useToast } from "@/hooks/use-toast";
 import { nanoid } from "nanoid";
 import { Progress } from "@/components/ui/progress";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { ArrowLeft, ArrowRight, Check, Loader2, X, Eye, Droplets, Wind, Utensils, Clock, DollarSign, Star, Sparkles, Wand2, Mic, PencilLine } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Loader2, X, Eye, Droplets, Wind, Utensils, Clock, DollarSign, Star, Sparkles, Wand2, Armchair, PencilLine } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { StarRating } from "@/components/StarRating";
 import { FlavorChipGroup, SingleFlavorChipGroup } from "@/components/ui/flavor-chip";
@@ -985,7 +985,7 @@ const ReviewModal = ({ isOpen, onClose, whiskey, existingReview }: ReviewModalPr
                 }}
               >
                 <div className="h-12 w-12 rounded-full bg-amber-500/10 flex items-center justify-center shrink-0">
-                  <Mic className="h-6 w-6 text-amber-600" />
+                  <Armchair className="h-6 w-6 text-amber-600" />
                 </div>
                 <div className="min-w-0">
                   <div className="font-medium text-base">Review with Rick</div>

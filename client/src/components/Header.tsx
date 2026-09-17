@@ -1,6 +1,6 @@
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
-import { CircleUser, LogOut, BarChart3, TrendingUp, Home, Menu, Users, UsersRound, Eye, Mic, Bell, Settings, UserCircle, Trophy, Gauge, Brain } from "lucide-react";
+import { CircleUser, LogOut, BarChart3, TrendingUp, Home, Menu, Users, UsersRound, Eye, Armchair, Bell, Settings, UserCircle, Trophy, Gauge, Brain } from "lucide-react";
 import { GlencairnIcon } from "@/components/GlencairnIcon";
 import { BrandLogo } from "@/components/BrandLogo";
 import { Link, useLocation } from "wouter";
@@ -141,7 +141,7 @@ export function Header() {
               : 'text-muted-foreground hover:text-foreground hover:bg-accent/50'
           }`}
         >
-          <Mic className="h-4 w-4" />
+          <Armchair className="h-4 w-4" />
           <span>Rick House</span>
         </button>
       </Link>

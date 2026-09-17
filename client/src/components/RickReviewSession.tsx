@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { Whiskey } from "@shared/schema";
+import { friendlyVoiceError } from "@/lib/voice-error";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
@@ -152,7 +153,7 @@ const RickReviewSession = ({ whiskey, onClose, onComplete }: RickReviewSessionPr
           audio: data.audio,
           contentType: data.contentType,
           textOnly: data.textOnly || false,
-          error: data.error
+          error: data.error ? friendlyVoiceError(data.error) : undefined
         }
       }));
     } catch (error) {
@@ -160,7 +161,7 @@ const RickReviewSession = ({ whiskey, onClose, onComplete }: RickReviewSessionPr
         ...prev,
         [phase]: {
           audio: null, contentType: null, textOnly: true,
-          error: error instanceof Error ? error.message : 'Failed to load audio'
+          error: friendlyVoiceError(error instanceof Error ? error.message : undefined)
         }
       }));
     } finally {
